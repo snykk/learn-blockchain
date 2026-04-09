@@ -14,6 +14,7 @@ func main() {
 	fmt.Println("          Raft Consensus, Layer 2 Payment Channels, Cross-chain Bridges")
 	fmt.Println("          DAO & Governance, Oracle Integration, Account Abstraction")
 	fmt.Println("          Decentralized Identity (DID), Decentralized Storage")
+	fmt.Println("          Virtual Machine (Turing Complete)")
 	fmt.Println()
 
 	// Create wallets
@@ -1416,6 +1417,109 @@ func main() {
 		fmt.Println("   + Pin/unpin content management")
 		fmt.Println("   + Stake-based node registration")
 		fmt.Println("   + Content metadata and type tracking")
+	}
+
+	// Demo: Virtual Machine
+	fmt.Println("\n29. Demonstrating Virtual Machine (Turing Complete EVM-like)...")
+
+	{
+		// Program 1: Simple arithmetic (10 + 20) * 3
+		fmt.Println("\n   --- Program 1: Arithmetic (10 + 20) * 3 ---")
+		prog1, _ := CompileSimple(`
+PUSH 10
+PUSH 20
+ADD
+PUSH 3
+MUL
+RETURN
+`)
+		vm1 := NewVM(100000, aliceWallet.Address, 0)
+		vm1.LoadProgram(prog1)
+		fmt.Printf("   Bytecode:\n%s", DisassembleProgram(prog1))
+
+		result1 := vm1.Execute()
+		fmt.Printf("   Result: %d | Gas Used: %d | Success: %v\n",
+			result1.ReturnValue, result1.GasUsed, result1.Success)
+		time.Sleep(500 * time.Millisecond)
+
+		// Program 2: Storage operations (counter)
+		fmt.Println("\n   --- Program 2: Storage Counter ---")
+		prog2, _ := CompileSimple(`
+LOAD counter
+PUSH 1
+ADD
+DUP
+STORE counter
+RETURN
+`)
+		vm2 := NewVM(100000, bobWallet.Address, 0)
+		vm2.LoadStorage(map[string]int64{"counter": 41})
+		vm2.LoadProgram(prog2)
+		result2 := vm2.Execute()
+		fmt.Printf("   Counter: 41 + 1 = %d | Gas: %d\n", result2.ReturnValue, result2.GasUsed)
+		fmt.Printf("   Storage['counter'] = %d\n", vm2.GetStorage("counter"))
+		time.Sleep(500 * time.Millisecond)
+
+		// Program 3: Conditional logic (if a > b then a else b)
+		fmt.Println("\n   --- Program 3: Conditional (max of 42, 17) ---")
+		prog3, _ := CompileSimple(`
+PUSH 42
+PUSH 17
+PUSH 42
+PUSH 17
+GT
+PUSH 8
+SWAP
+JUMPI
+POP
+PUSH 17
+RETURN
+`)
+		vm3 := NewVM(100000, charlieWallet.Address, 0)
+		vm3.LoadProgram(prog3)
+		result3 := vm3.Execute()
+		fmt.Printf("   max(42, 17) = %d | Gas: %d\n", result3.ReturnValue, result3.GasUsed)
+		time.Sleep(500 * time.Millisecond)
+
+		// Program 4: Logging and environment
+		fmt.Println("\n   --- Program 4: Environment & Logging ---")
+		prog4, _ := CompileSimple(`
+CALLVALUE
+LOG
+GAS
+LOG
+PUSH 100
+RETURN
+`)
+		vm4 := NewVM(50000, aliceWallet.Address, 500)
+		vm4.LoadProgram(prog4)
+		result4 := vm4.Execute()
+		fmt.Printf("   Logs: %v\n", result4.Logs)
+		fmt.Printf("   Return: %d | Gas: %d\n", result4.ReturnValue, result4.GasUsed)
+
+		// Program 5: Out of gas
+		fmt.Println("\n   --- Program 5: Out of Gas ---")
+		prog5, _ := CompileSimple(`
+PUSH 1
+STORE bigkey
+PUSH 2
+STORE bigkey2
+`)
+		vm5 := NewVM(25000, aliceWallet.Address, 0)
+		vm5.LoadProgram(prog5)
+		result5 := vm5.Execute()
+		fmt.Printf("   Success: %v | Error: %s | Gas: %d/%d\n",
+			result5.Success, result5.Error, result5.GasUsed, int64(25000))
+
+		fmt.Println("\n   Virtual Machine Features:")
+		fmt.Println("   + Stack-based architecture (EVM-like)")
+		fmt.Println("   + 25+ opcodes: arithmetic, logic, comparison")
+		fmt.Println("   + Persistent storage (STORE/LOAD)")
+		fmt.Println("   + Volatile memory (MSTORE/MLOAD)")
+		fmt.Println("   + Control flow (JUMP/JUMPI)")
+		fmt.Println("   + Gas metering with configurable limits")
+		fmt.Println("   + Simple assembler/compiler")
+		fmt.Println("   + Program disassembly")
 	}
 
 	fmt.Println("\n=== Demo Complete ===")
