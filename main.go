@@ -12,7 +12,7 @@ func main() {
 	fmt.Println("          Delegated Proof of Stake, Transaction Fees, Block Rewards")
 	fmt.Println("          Network/P2P, Smart Contracts, Web3 Integration, PBFT Consensus")
 	fmt.Println("          Raft Consensus, Layer 2 Payment Channels, Cross-chain Bridges")
-	fmt.Println("          DAO & Governance")
+	fmt.Println("          DAO & Governance, Oracle Integration")
 	fmt.Println()
 
 	// Create wallets
@@ -1087,6 +1087,105 @@ func main() {
 		fmt.Println("   + Member management (add/remove)")
 		fmt.Println("   + Protocol upgrade proposals")
 		fmt.Println("   + Event logging for transparency")
+	}
+
+	// Demo: Oracle Integration
+	fmt.Println("\n25. Demonstrating Oracle Integration (Off-chain Data Feeds)...")
+
+	{
+		oracleConfig := &OracleConfig{
+			MinNodes:          3,
+			MaxDeviation:      0.1,
+			RequestTimeout:    5 * time.Minute,
+			MinStake:          100.0,
+			RewardPerResponse: 1.0,
+		}
+		oracle := NewOracle(oracleConfig)
+
+		fmt.Printf("\n   Oracle System Created\n")
+		fmt.Printf("   Min Nodes: %d | Max Deviation: %.0f%% | Min Stake: %.0f\n",
+			oracleConfig.MinNodes, oracleConfig.MaxDeviation*100, oracleConfig.MinStake)
+		time.Sleep(500 * time.Millisecond)
+
+		// Register oracle nodes
+		fmt.Println("\n   Registering oracle nodes...")
+		oracle.RegisterNode("node1", aliceWallet.Address, 500.0)
+		oracle.RegisterNode("node2", bobWallet.Address, 300.0)
+		oracle.RegisterNode("node3", charlieWallet.Address, 200.0)
+		oracle.RegisterNode("node4", minerWallet.Address, 150.0)
+
+		fmt.Printf("   Node 1 (Alice): stake=500 | Node 2 (Bob): stake=300\n")
+		fmt.Printf("   Node 3 (Charlie): stake=200 | Node 4 (Miner): stake=150\n")
+		time.Sleep(500 * time.Millisecond)
+
+		// Request 1: ETH/USD Price Feed
+		fmt.Println("\n   --- Request 1: ETH/USD Price Feed ---")
+		req1, err := oracle.CreateRequest(aliceWallet.Address, FeedTypePrice, "ETH/USD", 3, "price_callback")
+		if err != nil {
+			fmt.Printf("   Error: %v\n", err)
+		} else {
+			fmt.Printf("   Request created: %s (feed: %s)\n", req1.ID, req1.FeedKey)
+
+			oracle.SubmitResponse(req1.ID, "node1", 3245.50)
+			oracle.SubmitResponse(req1.ID, "node2", 3248.00)
+			oracle.SubmitResponse(req1.ID, "node3", 3242.75)
+			oracle.SubmitResponse(req1.ID, "node4", 3246.80)
+
+			updatedReq, _ := oracle.GetRequest(req1.ID)
+			fmt.Printf("   Aggregated ETH/USD: $%.2f (status: %s, sources: %d)\n",
+				updatedReq.AggregatedValue, updatedReq.Status, len(updatedReq.DataPoints))
+		}
+		time.Sleep(500 * time.Millisecond)
+
+		// Request 2: BTC/USD with outlier
+		fmt.Println("\n   --- Request 2: BTC/USD with Outlier Detection ---")
+		req2, _ := oracle.CreateRequest(bobWallet.Address, FeedTypePrice, "BTC/USD", 3, "price_callback")
+		oracle.SubmitResponse(req2.ID, "node1", 67500.00)
+		oracle.SubmitResponse(req2.ID, "node2", 67480.00)
+		oracle.SubmitResponse(req2.ID, "node3", 99999.00) // outlier
+		oracle.SubmitResponse(req2.ID, "node4", 67520.00)
+
+		updatedReq2, _ := oracle.GetRequest(req2.ID)
+		fmt.Printf("   BTC/USD: $%.2f (outlier $99,999 filtered out)\n", updatedReq2.AggregatedValue)
+
+		fmt.Println("\n   Node Accuracy After Outlier:")
+		for _, nodeID := range []string{"node1", "node2", "node3", "node4"} {
+			stats, _ := oracle.GetOracleNodeStatistics(nodeID)
+			fmt.Printf("   %s: accuracy=%.2f, responses=%d\n", nodeID, stats["accuracy"], stats["responses"])
+		}
+		time.Sleep(500 * time.Millisecond)
+
+		// Request 3: Weather
+		fmt.Println("\n   --- Request 3: Weather Data Feed ---")
+		req3, _ := oracle.CreateRequest(charlieWallet.Address, FeedTypeWeather, "temperature/tokyo", 3, "weather_cb")
+		oracle.SubmitResponse(req3.ID, "node1", 22.5)
+		oracle.SubmitResponse(req3.ID, "node2", 22.3)
+		oracle.SubmitResponse(req3.ID, "node3", 22.7)
+		updatedReq3, _ := oracle.GetRequest(req3.ID)
+		fmt.Printf("   Tokyo Temperature: %.1f°C (from 3 sources)\n", updatedReq3.AggregatedValue)
+
+		// Subscriptions
+		oracle.SubscribeToFeed("ETH/USD", aliceWallet.Address)
+		oracle.SubscribeToFeed("ETH/USD", bobWallet.Address)
+
+		ethPrice, _ := oracle.GetFeedValue("ETH/USD")
+		btcPrice, _ := oracle.GetFeedValue("BTC/USD")
+		fmt.Printf("\n   Latest Feeds: ETH/USD=$%.2f | BTC/USD=$%.2f\n", ethPrice, btcPrice)
+
+		// Statistics
+		fmt.Println("\n   Oracle Statistics:")
+		stats := oracle.GetOracleStatistics()
+		fmt.Printf("   Active Nodes: %d | Total Stake: %.0f\n", stats["active_nodes"], stats["total_stake"])
+		fmt.Printf("   Requests: %d | Feeds: %d | Events: %d\n",
+			stats["total_requests"], stats["total_feeds"], stats["total_events"])
+
+		fmt.Println("\n   Oracle Integration Features:")
+		fmt.Println("   + Decentralized data feeds from multiple oracle nodes")
+		fmt.Println("   + Outlier detection via median-based filtering")
+		fmt.Println("   + Node accuracy tracking and reputation system")
+		fmt.Println("   + Stake-based oracle node registration")
+		fmt.Println("   + Feed subscription model for smart contracts")
+		fmt.Println("   + Historical data feed storage")
 	}
 
 	fmt.Println("\n=== Demo Complete ===")
