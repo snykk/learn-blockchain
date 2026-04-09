@@ -29,6 +29,7 @@ An enhanced blockchain implementation in Go that covers fundamental blockchain c
 23. **Cross-Chain Bridges** - Interoperability between different blockchains
 24. **DAO & Governance** - Decentralized Autonomous Organization with on-chain voting, treasury management, and proposal execution
 25. **Oracle Integration** - Decentralized off-chain data feeds with aggregation and outlier detection
+26. **Account Abstraction** - Smart contract wallets with multi-sig, social recovery, and gasless transactions
 
 ## File Structure
 
@@ -58,6 +59,7 @@ learn-blockchain/
 ├── bridge.go           # Cross-chain bridge implementation
 ├── dao.go              # DAO & Governance implementation
 ├── oracle.go           # Oracle integration for off-chain data
+├── account.go          # Account abstraction (smart wallets)
 └── utils.go            # Utility functions (hashing, etc.)
 ```
 
@@ -529,6 +531,7 @@ The program will display:
 - **Cross-Chain Bridges**: Interoperability between different blockchains
 - **DAO & Governance**: Decentralized governance with proposals, voting, and treasury management
 - **Oracle Integration**: Decentralized off-chain data feeds with aggregation
+- **Account Abstraction**: Smart contract wallets with multi-sig, recovery, and gasless tx
 
 ## Adjusting Difficulty
 
@@ -563,10 +566,10 @@ This implementation now includes:
 - **Cross-Chain Bridges** for interoperability between blockchains
 - **DAO & Governance** for decentralized decision-making and treasury management
 - **Oracle Integration** for decentralized off-chain data feeds
+- **Account Abstraction** for smart contract wallets
 
 ## Future Enhancements
 
-- Account Abstraction (Smart Contract Wallets)
 - Decentralized Identity (DID) & Verifiable Credentials
 - Decentralized Storage Protocol Integration
 - Enhanced smart contract language (Turing Complete VM)
