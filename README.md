@@ -30,6 +30,7 @@ An enhanced blockchain implementation in Go that covers fundamental blockchain c
 24. **DAO & Governance** - Decentralized Autonomous Organization with on-chain voting, treasury management, and proposal execution
 25. **Oracle Integration** - Decentralized off-chain data feeds with aggregation and outlier detection
 26. **Account Abstraction** - Smart contract wallets with multi-sig, social recovery, and gasless transactions
+27. **Decentralized Identity (DID)** - W3C-compatible DIDs and Verifiable Credentials
 
 ## File Structure
 
@@ -60,6 +61,7 @@ learn-blockchain/
 ├── dao.go              # DAO & Governance implementation
 ├── oracle.go           # Oracle integration for off-chain data
 ├── account.go          # Account abstraction (smart wallets)
+├── did.go              # Decentralized Identity & Verifiable Credentials
 └── utils.go            # Utility functions (hashing, etc.)
 ```
 
@@ -532,6 +534,7 @@ The program will display:
 - **DAO & Governance**: Decentralized governance with proposals, voting, and treasury management
 - **Oracle Integration**: Decentralized off-chain data feeds with aggregation
 - **Account Abstraction**: Smart contract wallets with multi-sig, recovery, and gasless tx
+- **Decentralized Identity**: W3C DIDs and Verifiable Credentials
 
 ## Adjusting Difficulty
 
@@ -567,10 +570,10 @@ This implementation now includes:
 - **DAO & Governance** for decentralized decision-making and treasury management
 - **Oracle Integration** for decentralized off-chain data feeds
 - **Account Abstraction** for smart contract wallets
+- **Decentralized Identity (DID)** for self-sovereign identity and verifiable credentials
 
 ## Future Enhancements
 
-- Decentralized Identity (DID) & Verifiable Credentials
 - Decentralized Storage Protocol Integration
 - Enhanced smart contract language (Turing Complete VM)
 - Additional Layer 2 solutions (Plasma, Rollups, Sidechains)

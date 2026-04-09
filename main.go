@@ -13,6 +13,7 @@ func main() {
 	fmt.Println("          Network/P2P, Smart Contracts, Web3 Integration, PBFT Consensus")
 	fmt.Println("          Raft Consensus, Layer 2 Payment Channels, Cross-chain Bridges")
 	fmt.Println("          DAO & Governance, Oracle Integration, Account Abstraction")
+	fmt.Println("          Decentralized Identity (DID)")
 	fmt.Println()
 
 	// Create wallets
@@ -1269,6 +1270,77 @@ func main() {
 		fmt.Println("   + Gasless transactions (Paymaster sponsored)")
 		fmt.Println("   + Daily spending limits")
 		fmt.Println("   + Account locking/unlocking")
+	}
+
+	// Demo: Decentralized Identity (DID)
+	fmt.Println("\n27. Demonstrating Decentralized Identity (DID) & Verifiable Credentials...")
+
+	{
+		registry := NewDIDRegistry()
+
+		// Create DIDs
+		fmt.Println("\n   Creating Decentralized Identities...")
+		aliceDIDDoc, _ := registry.CreateDID(aliceWallet.Address, "alice_pub_key_hex")
+		bobDIDDoc, _ := registry.CreateDID(bobWallet.Address, "bob_pub_key_hex")
+		uniDIDDoc, _ := registry.CreateDID(charlieWallet.Address, "uni_pub_key_hex")
+
+		fmt.Printf("   Alice: %s\n", aliceDIDDoc.ID)
+		fmt.Printf("   Bob:   %s\n", bobDIDDoc.ID)
+		fmt.Printf("   University: %s\n", uniDIDDoc.ID)
+
+		registry.AddService(aliceDIDDoc.ID, aliceWallet.Address, "LinkedDomains", "https://alice.example.com")
+		registry.AddService(uniDIDDoc.ID, charlieWallet.Address, "CredentialService", "https://uni.example.com/creds")
+		registry.UpdateDID(aliceDIDDoc.ID, aliceWallet.Address, map[string]string{"name": "Alice", "role": "developer"})
+		time.Sleep(500 * time.Millisecond)
+
+		// Issue credentials
+		fmt.Println("\n   --- Issuing Verifiable Credentials ---")
+		degreeCred, _ := registry.IssueCredential(uniDIDDoc.ID, aliceDIDDoc.ID,
+			[]string{"UniversityDegree"},
+			map[string]interface{}{"degree": "BSc Computer Science", "gpa": "3.8", "year": "2024"}, 365)
+		fmt.Printf("   Degree issued to Alice: %s (type: %v)\n", degreeCred.ID, degreeCred.Type)
+
+		certCred, _ := registry.IssueCredential(uniDIDDoc.ID, bobDIDDoc.ID,
+			[]string{"ProfessionalCertification"},
+			map[string]interface{}{"certification": "Blockchain Developer", "level": "Advanced"}, 180)
+		fmt.Printf("   Certification issued to Bob: %s\n", certCred.ID)
+		time.Sleep(500 * time.Millisecond)
+
+		// Verify credentials
+		fmt.Println("\n   --- Verifying Credentials ---")
+		valid, reason, _ := registry.VerifyCredential(degreeCred.ID)
+		fmt.Printf("   Alice's degree: valid=%v (%s)\n", valid, reason)
+
+		// Create and verify presentation
+		fmt.Println("\n   --- Verifiable Presentation ---")
+		presentation, _ := registry.CreatePresentation(aliceDIDDoc.ID, []string{degreeCred.ID})
+		fmt.Printf("   Presentation %s: %d credential(s)\n", presentation.ID, len(presentation.Credentials))
+
+		presValid, results, _ := registry.VerifyPresentation(presentation.ID)
+		fmt.Printf("   Valid: %v\n", presValid)
+		for _, r := range results {
+			fmt.Printf("   - %s\n", r)
+		}
+
+		// Revoke credential
+		fmt.Println("\n   --- Credential Revocation ---")
+		registry.RevokeCredential(certCred.ID, uniDIDDoc.ID)
+		valid, reason, _ = registry.VerifyCredential(certCred.ID)
+		fmt.Printf("   Bob's cert after revocation: valid=%v (%s)\n", valid, reason)
+
+		// Statistics
+		fmt.Println("\n   DID Registry Statistics:")
+		stats := registry.GetDIDStatistics()
+		fmt.Printf("   DIDs: %d | Credentials: %d (active: %d, revoked: %d) | Presentations: %d\n",
+			stats["active_dids"], stats["total_credentials"],
+			stats["active_credentials"], stats["revoked_credentials"], stats["total_presentations"])
+
+		fmt.Println("\n   DID & Verifiable Credentials Features:")
+		fmt.Println("   + W3C-compatible DID Documents")
+		fmt.Println("   + Verifiable Credentials with cryptographic proofs")
+		fmt.Println("   + Verifiable Presentations for selective disclosure")
+		fmt.Println("   + Credential revocation by issuer")
+		fmt.Println("   + Service endpoint registration")
 	}
 
 	fmt.Println("\n=== Demo Complete ===")
