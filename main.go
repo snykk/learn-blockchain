@@ -13,7 +13,7 @@ func main() {
 	fmt.Println("          Network/P2P, Smart Contracts, Web3 Integration, PBFT Consensus")
 	fmt.Println("          Raft Consensus, Layer 2 Payment Channels, Cross-chain Bridges")
 	fmt.Println("          DAO & Governance, Oracle Integration, Account Abstraction")
-	fmt.Println("          Decentralized Identity (DID)")
+	fmt.Println("          Decentralized Identity (DID), Decentralized Storage")
 	fmt.Println()
 
 	// Create wallets
@@ -1341,6 +1341,81 @@ func main() {
 		fmt.Println("   + Verifiable Presentations for selective disclosure")
 		fmt.Println("   + Credential revocation by issuer")
 		fmt.Println("   + Service endpoint registration")
+	}
+
+	// Demo: Decentralized Storage
+	fmt.Println("\n28. Demonstrating Decentralized Storage Protocol...")
+
+	{
+		storage := NewDecentralizedStorage(nil) // default config
+
+		// Register storage nodes
+		fmt.Println("\n   Registering storage nodes...")
+		storage.RegisterStorageNode("store1", aliceWallet.Address, 1024*1024, 100.0) // 1MB
+		storage.RegisterStorageNode("store2", bobWallet.Address, 1024*1024, 80.0)
+		storage.RegisterStorageNode("store3", charlieWallet.Address, 512*1024, 60.0)  // 512KB
+		fmt.Printf("   3 nodes registered (total: 2.5MB capacity)\n")
+		time.Sleep(500 * time.Millisecond)
+
+		// Store content
+		fmt.Println("\n   --- Storing Content ---")
+		obj1, _ := storage.StoreContent(
+			[]byte(`{"name": "CryptoKitty #42", "image": "ipfs://Qm...", "rarity": "legendary"}`),
+			ContentTypeJSON, aliceWallet.Address,
+			map[string]string{"type": "nft_metadata", "collection": "CryptoKitties"},
+		)
+		fmt.Printf("   NFT Metadata: CID=%s (size: %d bytes, pins: %d)\n", obj1.CID[:20]+"...", obj1.Size, obj1.PinCount)
+
+		obj2, _ := storage.StoreContent(
+			[]byte("Smart contract source code: pragma solidity ^0.8.0; contract Token { ... }"),
+			ContentTypeFile, bobWallet.Address,
+			map[string]string{"type": "source_code", "language": "solidity"},
+		)
+		fmt.Printf("   Source Code:   CID=%s (size: %d bytes, pins: %d)\n", obj2.CID[:20]+"...", obj2.Size, obj2.PinCount)
+
+		obj3, _ := storage.StoreContent(
+			[]byte(`{"proposal": "DAO Upgrade v2", "description": "Upgrade governance to support quadratic voting"}`),
+			ContentTypeJSON, charlieWallet.Address,
+			map[string]string{"type": "governance", "dao": "LearnChain DAO"},
+		)
+		fmt.Printf("   DAO Document: CID=%s (size: %d bytes, pins: %d)\n", obj3.CID[:20]+"...", obj3.Size, obj3.PinCount)
+		time.Sleep(500 * time.Millisecond)
+
+		// Content-addressable deduplication
+		fmt.Println("\n   --- Content Deduplication ---")
+		dupObj, _ := storage.StoreContent(
+			[]byte(`{"name": "CryptoKitty #42", "image": "ipfs://Qm...", "rarity": "legendary"}`),
+			ContentTypeJSON, bobWallet.Address, nil,
+		)
+		fmt.Printf("   Duplicate stored: same CID=%s (deduplicated)\n", dupObj.CID[:20]+"...")
+
+		// Retrieve content
+		fmt.Println("\n   --- Retrieving Content ---")
+		retrieved, _ := storage.RetrieveContent(obj1.CID)
+		fmt.Printf("   Retrieved: %s\n", string(retrieved.Data[:50])+"...")
+
+		// Pin/Unpin
+		fmt.Println("\n   --- Pin Management ---")
+		fmt.Printf("   Object pins before: %d\n", obj1.PinCount)
+		storage.UnpinContent(obj1.CID, "store3")
+		fmt.Printf("   Unpinned from store3, pins now: %d\n", obj1.PinCount)
+		storage.PinContent(obj1.CID, "store3")
+		fmt.Printf("   Re-pinned to store3, pins now: %d\n", obj1.PinCount)
+
+		// Statistics
+		fmt.Println("\n   Decentralized Storage Statistics:")
+		stats := storage.GetStorageStatistics()
+		fmt.Printf("   Objects: %d | Total Size: %d bytes\n", stats["total_objects"], stats["total_size"])
+		fmt.Printf("   Active Nodes: %d | Capacity: %d bytes | Used: %d bytes\n",
+			stats["active_nodes"], stats["total_capacity"], stats["total_used"])
+
+		fmt.Println("\n   Decentralized Storage Features:")
+		fmt.Println("   + Content-addressable storage (IPFS-like CID)")
+		fmt.Println("   + Automatic content deduplication")
+		fmt.Println("   + Multi-node replication with configurable replicas")
+		fmt.Println("   + Pin/unpin content management")
+		fmt.Println("   + Stake-based node registration")
+		fmt.Println("   + Content metadata and type tracking")
 	}
 
 	fmt.Println("\n=== Demo Complete ===")

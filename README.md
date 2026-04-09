@@ -31,6 +31,7 @@ An enhanced blockchain implementation in Go that covers fundamental blockchain c
 25. **Oracle Integration** - Decentralized off-chain data feeds with aggregation and outlier detection
 26. **Account Abstraction** - Smart contract wallets with multi-sig, social recovery, and gasless transactions
 27. **Decentralized Identity (DID)** - W3C-compatible DIDs and Verifiable Credentials
+28. **Decentralized Storage** - Content-addressable storage with replication and pinning
 
 ## File Structure
 
@@ -62,6 +63,7 @@ learn-blockchain/
 ├── oracle.go           # Oracle integration for off-chain data
 ├── account.go          # Account abstraction (smart wallets)
 ├── did.go              # Decentralized Identity & Verifiable Credentials
+├── storage.go          # Decentralized storage protocol
 └── utils.go            # Utility functions (hashing, etc.)
 ```
 
@@ -535,6 +537,7 @@ The program will display:
 - **Oracle Integration**: Decentralized off-chain data feeds with aggregation
 - **Account Abstraction**: Smart contract wallets with multi-sig, recovery, and gasless tx
 - **Decentralized Identity**: W3C DIDs and Verifiable Credentials
+- **Decentralized Storage**: Content-addressable storage with replication
 
 ## Adjusting Difficulty
 
@@ -571,10 +574,10 @@ This implementation now includes:
 - **Oracle Integration** for decentralized off-chain data feeds
 - **Account Abstraction** for smart contract wallets
 - **Decentralized Identity (DID)** for self-sovereign identity and verifiable credentials
+- **Decentralized Storage** for content-addressable storage with replication
 
 ## Future Enhancements
 
-- Decentralized Storage Protocol Integration
 - Enhanced smart contract language (Turing Complete VM)
 - Additional Layer 2 solutions (Plasma, Rollups, Sidechains)
 - Sharding implementation
