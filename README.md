@@ -27,6 +27,7 @@ An enhanced blockchain implementation in Go that covers fundamental blockchain c
 21. **Raft Consensus** - Leader-based consensus algorithm for distributed systems
 22. **Layer 2 Payment Channels** - State channels for instant, low-fee transactions
 23. **Cross-Chain Bridges** - Interoperability between different blockchains
+24. **DAO & Governance** - Decentralized Autonomous Organization with on-chain voting, treasury management, and proposal execution
 
 ## File Structure
 
@@ -54,6 +55,7 @@ learn-blockchain/
 ├── network_sync.go     # Network synchronization
 ├── paymentchannel.go   # Layer 2 payment channels implementation
 ├── bridge.go           # Cross-chain bridge implementation
+├── dao.go              # DAO & Governance implementation
 └── utils.go            # Utility functions (hashing, etc.)
 ```
 
@@ -436,6 +438,50 @@ Cross-chain bridge for interoperability between different blockchains:
 - **Arbitrum Bridge**: Bridge to Layer 2 scaling solutions
 - **Cosmos IBC**: Inter-Blockchain Communication protocol
 
+### 24. DAO & Governance (Decentralized Autonomous Organization)
+
+On-chain governance mechanism for decentralized decision-making:
+- **Proposal System**: Create proposals for treasury transfers, parameter changes, member management, and protocol upgrades
+- **Weighted Voting**: Members vote with power proportional to their stake/role
+- **Quorum Requirements**: Proposals require minimum participation to be valid
+- **Time-Locked Execution**: Passed proposals have a mandatory delay before execution
+- **Treasury Management**: Community-controlled treasury with proposal-based spending
+- **Member Management**: Add/remove members through governance proposals
+- **Event Logging**: Complete audit trail of all governance actions
+
+#### Proposal Types:
+1. **Treasury Transfer**: Send funds from DAO treasury to a recipient
+2. **Parameter Change**: Modify governance parameters (voting period, quorum, execution delay)
+3. **Member Add**: Add new members with specified voting power
+4. **Member Remove**: Remove existing members from the DAO
+5. **Protocol Upgrade**: Approve protocol-level changes
+
+#### Proposal Lifecycle:
+1. **Creation**: Active member creates proposal with required execution data
+2. **Voting Period**: Members cast weighted votes (for/against) within the voting window
+3. **Tally**: After voting period ends, votes are counted against quorum threshold
+4. **Execution**: Passed proposals are executed after the mandatory delay period
+
+#### Governance Parameters:
+- **Voting Period**: Number of blocks during which members can vote (default: 10)
+- **Quorum Percentage**: Minimum participation required for valid result (default: 50%)
+- **Execution Delay**: Blocks to wait after proposal passes before execution (default: 3)
+- **Min Proposal Stake**: Minimum voting power required to create a proposal (default: 1.0)
+
+#### Security Features:
+- **Quorum Protection**: Prevents low-participation decisions
+- **Execution Delay**: Time-lock allows members to react to passed proposals
+- **One Vote Per Member**: Each member can only vote once per proposal
+- **Active Member Check**: Only active members can propose and vote
+- **Proposal Validation**: Execution data validated before proposal creation
+
+#### Real-World Examples:
+- **MakerDAO**: Governance of the DAI stablecoin protocol
+- **Compound**: DeFi lending protocol governance
+- **Uniswap**: DEX protocol parameter changes
+- **Aave**: Risk parameter governance for lending markets
+- **ENS DAO**: Ethereum Name Service governance
+
 ## Example Output
 
 The program will display:
@@ -479,6 +525,7 @@ The program will display:
 - **Raft Consensus**: Leader-based distributed consensus algorithm
 - **Layer 2 Payment Channels**: State channels for instant off-chain transactions
 - **Cross-Chain Bridges**: Interoperability between different blockchains
+- **DAO & Governance**: Decentralized governance with proposals, voting, and treasury management
 
 ## Adjusting Difficulty
 
@@ -511,12 +558,17 @@ This implementation now includes:
 - **Raft Consensus** for leader-based distributed consensus
 - **Layer 2 Payment Channels** for instant off-chain transactions
 - **Cross-Chain Bridges** for interoperability between blockchains
+- **DAO & Governance** for decentralized decision-making and treasury management
 
 ## Future Enhancements
 
-- Additional consensus mechanisms (HoneyBadgerBFT, etc.)
+- Oracle Integration (Off-chain Data Feeds)
+- Account Abstraction (Smart Contract Wallets)
+- Decentralized Identity (DID) & Verifiable Credentials
+- Decentralized Storage Protocol Integration
+- Enhanced smart contract language (Turing Complete VM)
 - Additional Layer 2 solutions (Plasma, Rollups, Sidechains)
-- Enhanced smart contract language
-- Zero-Knowledge Proofs
 - Sharding implementation
+- Zero-Knowledge Proofs (ZK-SNARKs for privacy)
+- Additional consensus mechanisms (HoneyBadgerBFT, etc.)
 
