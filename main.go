@@ -15,6 +15,7 @@ func main() {
 	fmt.Println("          DAO & Governance, Oracle Integration, Account Abstraction")
 	fmt.Println("          Decentralized Identity (DID), Decentralized Storage")
 	fmt.Println("          Virtual Machine (Turing Complete), Layer 2 Rollups & Plasma")
+	fmt.Println("          Sharding")
 	fmt.Println()
 
 	// Create wallets
@@ -1600,6 +1601,101 @@ STORE bigkey2
 		fmt.Println("   + Plasma child chain blocks")
 		fmt.Println("   + Exit requests with challenge period")
 		fmt.Println("   + L1 deposit to L2 bridging")
+	}
+
+	// Demo: Sharding
+	fmt.Println("\n31. Demonstrating Sharding Implementation...")
+
+	{
+		beacon := NewBeaconChain(4, 3) // 4 shards, 3 validators per shard
+		fmt.Printf("\n   Beacon Chain: %d shards, %d validators/shard\n", 4, 3)
+
+		// Add validators
+		beacon.AddValidator(aliceWallet.Address)
+		beacon.AddValidator(bobWallet.Address)
+		beacon.AddValidator(charlieWallet.Address)
+		beacon.AddValidator(minerWallet.Address)
+		beacon.AddValidator(daveWallet.Address)
+		fmt.Printf("   Validators registered: 5\n")
+
+		// Assign validators
+		beacon.AssignValidators()
+		fmt.Printf("   Validators assigned to shards (epoch %d)\n", beacon.Epoch)
+		time.Sleep(500 * time.Millisecond)
+
+		// Deposit to shards
+		fmt.Println("\n   Depositing funds (auto-routed to shards by address)...")
+		beacon.Deposit(aliceWallet.Address, 1000.0)
+		beacon.Deposit(bobWallet.Address, 500.0)
+		beacon.Deposit(charlieWallet.Address, 300.0)
+		beacon.Deposit(daveWallet.Address, 200.0)
+
+		aliceShard := beacon.GetShardForAddress(aliceWallet.Address)
+		bobShard := beacon.GetShardForAddress(bobWallet.Address)
+		fmt.Printf("   Alice -> Shard %d (1000.0) | Bob -> Shard %d (500.0)\n", aliceShard, bobShard)
+
+		// Intra-shard and cross-shard transactions
+		fmt.Println("\n   Submitting transactions (intra & cross-shard)...")
+		tx1, _ := beacon.SubmitTransaction(aliceWallet.Address, bobWallet.Address, 100.0)
+		if tx1 != nil {
+			txType := "intra-shard"
+			if tx1.CrossShard {
+				txType = "cross-shard"
+			}
+			fmt.Printf("   TX1: Alice->Bob 100.0 (%s)\n", txType)
+		}
+
+		tx2, _ := beacon.SubmitTransaction(bobWallet.Address, charlieWallet.Address, 50.0)
+		if tx2 != nil {
+			txType := "intra-shard"
+			if tx2.CrossShard {
+				txType = "cross-shard"
+			}
+			fmt.Printf("   TX2: Bob->Charlie 50.0 (%s)\n", txType)
+		}
+
+		tx3, _ := beacon.SubmitTransaction(charlieWallet.Address, daveWallet.Address, 25.0)
+		if tx3 != nil {
+			txType := "intra-shard"
+			if tx3.CrossShard {
+				txType = "cross-shard"
+			}
+			fmt.Printf("   TX3: Charlie->Dave 25.0 (%s)\n", txType)
+		}
+		time.Sleep(500 * time.Millisecond)
+
+		// Create shard blocks
+		fmt.Println("\n   Creating shard blocks...")
+		for i := 0; i < 4; i++ {
+			block, err := beacon.CreateShardBlock(ShardID(i), aliceWallet.Address)
+			if err == nil {
+				fmt.Printf("   Shard %d: Block #%d (%d txs)\n", i, block.BlockNumber, len(block.Transactions))
+			}
+		}
+
+		// Advance epoch
+		beacon.AdvanceEpoch()
+		fmt.Printf("\n   Advanced to epoch %d (validators reshuffled)\n", beacon.Epoch)
+
+		// Balances
+		fmt.Printf("\n   Balances: Alice=%.0f, Bob=%.0f, Charlie=%.0f, Dave=%.0f\n",
+			beacon.GetShardBalance(aliceWallet.Address),
+			beacon.GetShardBalance(bobWallet.Address),
+			beacon.GetShardBalance(charlieWallet.Address),
+			beacon.GetShardBalance(daveWallet.Address))
+
+		// Statistics
+		stats := beacon.GetShardingStatistics()
+		fmt.Printf("\n   Sharding Stats: shards=%d, epoch=%d, cross_shard_txs=%d\n",
+			stats["num_shards"], stats["epoch"], stats["cross_shard_txs"])
+
+		fmt.Println("\n   Sharding Features:")
+		fmt.Println("   + Beacon chain coordination")
+		fmt.Println("   + Address-based shard assignment")
+		fmt.Println("   + Epoch-based validator rotation")
+		fmt.Println("   + Cross-shard transactions with receipts")
+		fmt.Println("   + Per-shard block creation")
+		fmt.Println("   + Parallel transaction processing")
 	}
 
 	fmt.Println("\n=== Demo Complete ===")
