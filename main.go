@@ -14,7 +14,7 @@ func main() {
 	fmt.Println("          Raft Consensus, Layer 2 Payment Channels, Cross-chain Bridges")
 	fmt.Println("          DAO & Governance, Oracle Integration, Account Abstraction")
 	fmt.Println("          Decentralized Identity (DID), Decentralized Storage")
-	fmt.Println("          Virtual Machine (Turing Complete)")
+	fmt.Println("          Virtual Machine (Turing Complete), Layer 2 Rollups & Plasma")
 	fmt.Println()
 
 	// Create wallets
@@ -1520,6 +1520,86 @@ STORE bigkey2
 		fmt.Println("   + Gas metering with configurable limits")
 		fmt.Println("   + Simple assembler/compiler")
 		fmt.Println("   + Program disassembly")
+	}
+
+	// Demo: Layer 2 Rollups & Plasma
+	fmt.Println("\n30. Demonstrating Layer 2 Rollups & Plasma...")
+
+	{
+		// Optimistic Rollup
+		fmt.Println("\n   --- Optimistic Rollup ---")
+		rollup := NewRollup(RollupTypeOptimistic, minerWallet.Address, 3)
+		fmt.Printf("   Rollup created: type=%s, sequencer=%s, batch_size=3\n",
+			rollup.Type, truncateAddress(rollup.Sequencer))
+
+		// Deposits (L1 -> L2)
+		rollup.Deposit(aliceWallet.Address, 1000.0)
+		rollup.Deposit(bobWallet.Address, 500.0)
+		fmt.Printf("   Deposits: Alice=1000, Bob=500\n")
+		time.Sleep(500 * time.Millisecond)
+
+		// L2 Transactions
+		fmt.Println("\n   Submitting L2 transactions...")
+		rollup.SubmitL2Transaction(aliceWallet.Address, bobWallet.Address, 100.0, 0.01)
+		rollup.SubmitL2Transaction(bobWallet.Address, aliceWallet.Address, 50.0, 0.01)
+		rollup.SubmitL2Transaction(aliceWallet.Address, charlieWallet.Address, 200.0, 0.02)
+		// Batch auto-created at 3 txs
+
+		fmt.Printf("   L2 Balances: Alice=%.2f, Bob=%.2f, Charlie=%.2f\n",
+			rollup.GetL2Balance(aliceWallet.Address),
+			rollup.GetL2Balance(bobWallet.Address),
+			rollup.GetL2Balance(charlieWallet.Address))
+
+		// More transactions for second batch
+		rollup.SubmitL2Transaction(charlieWallet.Address, aliceWallet.Address, 50.0, 0.01)
+		rollup.SubmitL2Transaction(aliceWallet.Address, bobWallet.Address, 30.0, 0.01)
+		rollup.ForceBatch()
+		fmt.Printf("   Batches created: %d\n", len(rollup.Batches))
+		time.Sleep(500 * time.Millisecond)
+
+		// Finalize first batch
+		rollup.FinalizeBatch("batch_0")
+		fmt.Printf("   Batch 0 finalized\n")
+
+		// Fraud proof on second batch
+		fmt.Println("\n   --- Fraud Proof Challenge ---")
+		fp, _ := rollup.SubmitFraudProof("batch_1", charlieWallet.Address, "invalid state transition at tx #2")
+		fmt.Printf("   Fraud proof submitted: %s (batch_1 challenged)\n", fp.ID)
+
+		rollup.ResolveFraudProof(fp.ID, false) // Invalid fraud proof
+		fmt.Printf("   Fraud proof resolved: invalid (batch restored)\n")
+
+		// Statistics
+		stats := rollup.GetRollupStatistics()
+		fmt.Printf("\n   Rollup Stats: batches=%d, l2_txs=%d, fraud_proofs=%d\n",
+			stats["total_batches"], stats["total_l2_txs"], stats["fraud_proofs"])
+		time.Sleep(500 * time.Millisecond)
+
+		// Plasma Chain
+		fmt.Println("\n   --- Plasma Chain ---")
+		plasma := NewRollup(RollupTypePlasma, minerWallet.Address, 5)
+		plasma.Deposit(aliceWallet.Address, 500.0)
+		plasma.Deposit(bobWallet.Address, 300.0)
+
+		plasma.SubmitL2Transaction(aliceWallet.Address, bobWallet.Address, 100.0, 0.01)
+		plasma.SubmitL2Transaction(bobWallet.Address, aliceWallet.Address, 50.0, 0.01)
+		plasmaBlock, _ := plasma.CreatePlasmaBlock(minerWallet.Address)
+		fmt.Printf("   Plasma block #%d: %d transactions\n", plasmaBlock.BlockNumber, len(plasmaBlock.Transactions))
+
+		// Exit request
+		exit, _ := plasma.RequestExit(aliceWallet.Address, 100.0)
+		fmt.Printf("   Exit requested: %s (100.0 coins, status: %s)\n", exit.ID, exit.Status)
+		plasma.FinalizeExit(exit.ID)
+		fmt.Printf("   Exit finalized\n")
+
+		fmt.Println("\n   Layer 2 Rollups & Plasma Features:")
+		fmt.Println("   + Optimistic Rollups with fraud proofs")
+		fmt.Println("   + Automatic batch creation from pending txs")
+		fmt.Println("   + State root tracking per batch")
+		fmt.Println("   + Fraud proof submission and resolution")
+		fmt.Println("   + Plasma child chain blocks")
+		fmt.Println("   + Exit requests with challenge period")
+		fmt.Println("   + L1 deposit to L2 bridging")
 	}
 
 	fmt.Println("\n=== Demo Complete ===")

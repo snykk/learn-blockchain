@@ -33,6 +33,7 @@ An enhanced blockchain implementation in Go that covers fundamental blockchain c
 27. **Decentralized Identity (DID)** - W3C-compatible DIDs and Verifiable Credentials
 28. **Decentralized Storage** - Content-addressable storage with replication and pinning
 29. **Virtual Machine** - Turing-complete stack-based VM with gas metering (EVM-like)
+30. **Layer 2 Rollups & Plasma** - Optimistic rollups with fraud proofs and Plasma child chains
 
 ## File Structure
 
@@ -66,6 +67,7 @@ learn-blockchain/
 ├── did.go              # Decentralized Identity & Verifiable Credentials
 ├── storage.go          # Decentralized storage protocol
 ├── vm.go               # Virtual Machine (Turing Complete, EVM-like)
+├── rollup.go           # Layer 2 Rollups & Plasma implementation
 └── utils.go            # Utility functions (hashing, etc.)
 ```
 
@@ -541,6 +543,7 @@ The program will display:
 - **Decentralized Identity**: W3C DIDs and Verifiable Credentials
 - **Decentralized Storage**: Content-addressable storage with replication
 - **Virtual Machine**: Turing-complete stack-based VM with gas metering
+- **Layer 2 Rollups & Plasma**: Optimistic rollups and Plasma child chains
 
 ## Adjusting Difficulty
 
@@ -579,10 +582,10 @@ This implementation now includes:
 - **Decentralized Identity (DID)** for self-sovereign identity and verifiable credentials
 - **Decentralized Storage** for content-addressable storage with replication
 - **Virtual Machine** for Turing-complete smart contract execution
+- **Layer 2 Rollups & Plasma** for optimistic rollups and Plasma child chains
 
 ## Future Enhancements
 
-- Additional Layer 2 solutions (Plasma, Rollups, Sidechains)
 - Sharding implementation
 - Zero-Knowledge Proofs (ZK-SNARKs for privacy)
 - Additional consensus mechanisms (HoneyBadgerBFT, etc.)
