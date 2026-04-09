@@ -28,6 +28,7 @@ An enhanced blockchain implementation in Go that covers fundamental blockchain c
 22. **Layer 2 Payment Channels** - State channels for instant, low-fee transactions
 23. **Cross-Chain Bridges** - Interoperability between different blockchains
 24. **DAO & Governance** - Decentralized Autonomous Organization with on-chain voting, treasury management, and proposal execution
+25. **Oracle Integration** - Decentralized off-chain data feeds with aggregation and outlier detection
 
 ## File Structure
 
@@ -56,6 +57,7 @@ learn-blockchain/
 ├── paymentchannel.go   # Layer 2 payment channels implementation
 ├── bridge.go           # Cross-chain bridge implementation
 ├── dao.go              # DAO & Governance implementation
+├── oracle.go           # Oracle integration for off-chain data
 └── utils.go            # Utility functions (hashing, etc.)
 ```
 
@@ -526,6 +528,7 @@ The program will display:
 - **Layer 2 Payment Channels**: State channels for instant off-chain transactions
 - **Cross-Chain Bridges**: Interoperability between different blockchains
 - **DAO & Governance**: Decentralized governance with proposals, voting, and treasury management
+- **Oracle Integration**: Decentralized off-chain data feeds with aggregation
 
 ## Adjusting Difficulty
 
@@ -559,10 +562,10 @@ This implementation now includes:
 - **Layer 2 Payment Channels** for instant off-chain transactions
 - **Cross-Chain Bridges** for interoperability between blockchains
 - **DAO & Governance** for decentralized decision-making and treasury management
+- **Oracle Integration** for decentralized off-chain data feeds
 
 ## Future Enhancements
 
-- Oracle Integration (Off-chain Data Feeds)
 - Account Abstraction (Smart Contract Wallets)
 - Decentralized Identity (DID) & Verifiable Credentials
 - Decentralized Storage Protocol Integration
