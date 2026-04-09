@@ -34,6 +34,7 @@ An enhanced blockchain implementation in Go that covers fundamental blockchain c
 28. **Decentralized Storage** - Content-addressable storage with replication and pinning
 29. **Virtual Machine** - Turing-complete stack-based VM with gas metering (EVM-like)
 30. **Layer 2 Rollups & Plasma** - Optimistic rollups with fraud proofs and Plasma child chains
+31. **Sharding** - Parallel transaction processing with beacon chain coordination
 
 ## File Structure
 
@@ -68,6 +69,7 @@ learn-blockchain/
 ├── storage.go          # Decentralized storage protocol
 ├── vm.go               # Virtual Machine (Turing Complete, EVM-like)
 ├── rollup.go           # Layer 2 Rollups & Plasma implementation
+├── sharding.go         # Sharding with beacon chain
 └── utils.go            # Utility functions (hashing, etc.)
 ```
 
@@ -544,6 +546,7 @@ The program will display:
 - **Decentralized Storage**: Content-addressable storage with replication
 - **Virtual Machine**: Turing-complete stack-based VM with gas metering
 - **Layer 2 Rollups & Plasma**: Optimistic rollups and Plasma child chains
+- **Sharding**: Parallel transaction processing with beacon chain
 
 ## Adjusting Difficulty
 
@@ -583,10 +586,10 @@ This implementation now includes:
 - **Decentralized Storage** for content-addressable storage with replication
 - **Virtual Machine** for Turing-complete smart contract execution
 - **Layer 2 Rollups & Plasma** for optimistic rollups and Plasma child chains
+- **Sharding** for parallel transaction processing
 
 ## Future Enhancements
 
-- Sharding implementation
 - Zero-Knowledge Proofs (ZK-SNARKs for privacy)
 - Additional consensus mechanisms (HoneyBadgerBFT, etc.)
 
