@@ -32,6 +32,7 @@ An enhanced blockchain implementation in Go that covers fundamental blockchain c
 26. **Account Abstraction** - Smart contract wallets with multi-sig, social recovery, and gasless transactions
 27. **Decentralized Identity (DID)** - W3C-compatible DIDs and Verifiable Credentials
 28. **Decentralized Storage** - Content-addressable storage with replication and pinning
+29. **Virtual Machine** - Turing-complete stack-based VM with gas metering (EVM-like)
 
 ## File Structure
 
@@ -64,6 +65,7 @@ learn-blockchain/
 ├── account.go          # Account abstraction (smart wallets)
 ├── did.go              # Decentralized Identity & Verifiable Credentials
 ├── storage.go          # Decentralized storage protocol
+├── vm.go               # Virtual Machine (Turing Complete, EVM-like)
 └── utils.go            # Utility functions (hashing, etc.)
 ```
 
@@ -538,6 +540,7 @@ The program will display:
 - **Account Abstraction**: Smart contract wallets with multi-sig, recovery, and gasless tx
 - **Decentralized Identity**: W3C DIDs and Verifiable Credentials
 - **Decentralized Storage**: Content-addressable storage with replication
+- **Virtual Machine**: Turing-complete stack-based VM with gas metering
 
 ## Adjusting Difficulty
 
@@ -575,10 +578,10 @@ This implementation now includes:
 - **Account Abstraction** for smart contract wallets
 - **Decentralized Identity (DID)** for self-sovereign identity and verifiable credentials
 - **Decentralized Storage** for content-addressable storage with replication
+- **Virtual Machine** for Turing-complete smart contract execution
 
 ## Future Enhancements
 
-- Enhanced smart contract language (Turing Complete VM)
 - Additional Layer 2 solutions (Plasma, Rollups, Sidechains)
 - Sharding implementation
 - Zero-Knowledge Proofs (ZK-SNARKs for privacy)
