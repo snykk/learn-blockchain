@@ -12,7 +12,7 @@ func main() {
 	fmt.Println("          Delegated Proof of Stake, Transaction Fees, Block Rewards")
 	fmt.Println("          Network/P2P, Smart Contracts, Web3 Integration, PBFT Consensus")
 	fmt.Println("          Raft Consensus, Layer 2 Payment Channels, Cross-chain Bridges")
-	fmt.Println("          DAO & Governance, Oracle Integration")
+	fmt.Println("          DAO & Governance, Oracle Integration, Account Abstraction")
 	fmt.Println()
 
 	// Create wallets
@@ -1186,6 +1186,89 @@ func main() {
 		fmt.Println("   + Stake-based oracle node registration")
 		fmt.Println("   + Feed subscription model for smart contracts")
 		fmt.Println("   + Historical data feed storage")
+	}
+
+	// Demo: Account Abstraction
+	fmt.Println("\n26. Demonstrating Account Abstraction (Smart Contract Wallets)...")
+
+	{
+		am := NewAccountManager()
+
+		// Create smart accounts
+		fmt.Println("\n   Creating smart accounts...")
+		aliceAccount, _ := am.CreateSmartAccount(aliceWallet.Address, AccountTypeMultiSig, 2, 500.0)
+		fmt.Printf("   Alice's Smart Wallet: %s\n", aliceAccount.Address[:20]+"...")
+		fmt.Printf("   Type: %s | Required Sigs: %d | Daily Limit: %.0f\n",
+			aliceAccount.AccountType, aliceAccount.RequiredSigs, aliceAccount.SpendingLimit)
+		time.Sleep(500 * time.Millisecond)
+
+		// Add signers and guardians
+		am.AddSigner(aliceAccount.Address, bobWallet.Address, aliceWallet.Address)
+		am.AddSigner(aliceAccount.Address, charlieWallet.Address, aliceWallet.Address)
+		fmt.Printf("\n   Multi-sig signers: Alice, Bob, Charlie (2-of-3)\n")
+
+		am.AddGuardian(aliceAccount.Address, bobWallet.Address, "Bob (friend)", aliceWallet.Address)
+		am.AddGuardian(aliceAccount.Address, charlieWallet.Address, "Charlie (family)", aliceWallet.Address)
+		am.AddGuardian(aliceAccount.Address, minerWallet.Address, "Miner (backup)", aliceWallet.Address)
+		fmt.Printf("   Guardians: Bob, Charlie, Miner (majority for recovery)\n")
+		time.Sleep(500 * time.Millisecond)
+
+		// Multi-sig transaction
+		fmt.Println("\n   --- Multi-Sig Transaction ---")
+		msTx, _ := am.CreateMultiSigTx(aliceAccount.Address, daveWallet.Address, 100.0, aliceWallet.Address)
+		fmt.Printf("   Created TX %s: 100.0 to Dave (1/%d sigs)\n", msTx.ID, msTx.Required)
+
+		am.SignMultiSigTx(msTx.ID, bobWallet.Address)
+		result, _ := am.ExecuteMultiSigTx(msTx.ID)
+		fmt.Printf("   %s\n", result)
+		time.Sleep(500 * time.Millisecond)
+
+		// Gasless transaction
+		fmt.Println("\n   --- Gasless Transaction (Paymaster) ---")
+		paymaster, _ := am.RegisterPaymaster(minerWallet.Address, "DApp Sponsor", 1000.0)
+		fmt.Printf("   Paymaster: balance=%.0f\n", paymaster.Balance)
+
+		sponsorResult, _ := am.SponsorTransaction(minerWallet.Address, 0.5)
+		fmt.Printf("   %s\n", sponsorResult)
+
+		// Social Recovery
+		fmt.Println("\n   --- Social Recovery ---")
+		newOwnerWallet, _ := NewWallet()
+		recovery, _ := am.InitiateRecovery(aliceAccount.Address, newOwnerWallet.Address, bobWallet.Address)
+		fmt.Printf("   Recovery initiated by Bob (ID: %s, need %d approvals)\n", recovery.ID, recovery.RequiredSigs)
+
+		am.ApproveRecovery(recovery.ID, charlieWallet.Address)
+		fmt.Printf("   Charlie approved (%d/%d)\n", len(recovery.Approvals), recovery.RequiredSigs)
+
+		execResult, _ := am.ExecuteRecovery(recovery.ID)
+		fmt.Printf("   %s\n", execResult)
+		time.Sleep(500 * time.Millisecond)
+
+		// Spending limit
+		fmt.Println("\n   --- Spending Limit ---")
+		bobAccount, _ := am.CreateSmartAccount(bobWallet.Address, AccountTypeSmartWallet, 1, 200.0)
+		tx1, _ := am.CreateMultiSigTx(bobAccount.Address, aliceWallet.Address, 150.0, bobWallet.Address)
+		am.ExecuteMultiSigTx(tx1.ID)
+		fmt.Printf("   Bob sent 150.0 (spent: 150/200 limit)\n")
+
+		_, err = am.CreateMultiSigTx(bobAccount.Address, aliceWallet.Address, 100.0, bobWallet.Address)
+		if err != nil {
+			fmt.Printf("   Blocked: %v\n", err)
+		}
+
+		// Statistics
+		fmt.Println("\n   Account Abstraction Statistics:")
+		stats := am.GetAccountStatistics()
+		fmt.Printf("   Accounts: %d | Multi-Sig TXs: %d | Recoveries: %d | Paymasters: %d\n",
+			stats["total_accounts"], stats["total_multisig_txs"], stats["total_recoveries"], stats["total_paymasters"])
+
+		fmt.Println("\n   Account Abstraction Features:")
+		fmt.Println("   + Smart Contract Wallets (replacing EOA)")
+		fmt.Println("   + Multi-signature transactions (M-of-N)")
+		fmt.Println("   + Social recovery via guardians (no seed phrase)")
+		fmt.Println("   + Gasless transactions (Paymaster sponsored)")
+		fmt.Println("   + Daily spending limits")
+		fmt.Println("   + Account locking/unlocking")
 	}
 
 	fmt.Println("\n=== Demo Complete ===")
