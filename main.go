@@ -12,6 +12,7 @@ func main() {
 	fmt.Println("          Delegated Proof of Stake, Transaction Fees, Block Rewards")
 	fmt.Println("          Network/P2P, Smart Contracts, Web3 Integration, PBFT Consensus")
 	fmt.Println("          Raft Consensus, Layer 2 Payment Channels, Cross-chain Bridges")
+	fmt.Println("          DAO & Governance")
 	fmt.Println()
 
 	// Create wallets
@@ -892,6 +893,200 @@ func main() {
 		fmt.Println("   2. Approve: Validators verify and approve")
 		fmt.Println("   3. Unlock: Funds minted/released on destination chain")
 		fmt.Println("   4. Reverse: Same process in opposite direction")
+	}
+
+	// Demo: DAO & Governance
+	fmt.Println("\n24. Demonstrating DAO & Governance Module...")
+
+	{
+		// Create DAO with custom configuration
+		daoConfig := &DAOConfig{
+			VotingPeriod:     10,  // 10 blocks voting period
+			QuorumPercentage: 0.5, // 50% quorum required
+			ExecutionDelay:   3,   // 3 blocks delay after passing
+			MinProposalStake: 5.0, // Minimum 5.0 voting power to propose
+		}
+		dao := NewDAO("LearnChain DAO", daoConfig)
+
+		fmt.Printf("\n   DAO Created: %s\n", dao.Name)
+		fmt.Printf("   Voting Period: %d blocks\n", daoConfig.VotingPeriod)
+		fmt.Printf("   Quorum: %.0f%%\n", daoConfig.QuorumPercentage*100)
+		fmt.Printf("   Execution Delay: %d blocks\n", daoConfig.ExecutionDelay)
+		time.Sleep(500 * time.Millisecond)
+
+		// Add members with voting power
+		fmt.Println("\n   Adding DAO members...")
+		dao.AddMember(aliceWallet.Address, 40.0)
+		dao.AddMember(bobWallet.Address, 30.0)
+		dao.AddMember(charlieWallet.Address, 20.0)
+		dao.AddMember(minerWallet.Address, 10.0)
+
+		fmt.Printf("   Alice:   voting power = 40.0 (40%%)\n")
+		fmt.Printf("   Bob:     voting power = 30.0 (30%%)\n")
+		fmt.Printf("   Charlie: voting power = 20.0 (20%%)\n")
+		fmt.Printf("   Miner:   voting power = 10.0 (10%%)\n")
+		fmt.Printf("   Total voting power: %.0f\n", dao.GetTotalVotingPower())
+		time.Sleep(500 * time.Millisecond)
+
+		// Deposit to treasury
+		fmt.Println("\n   Funding DAO treasury...")
+		dao.DepositToTreasury(1000.0, aliceWallet.Address)
+		fmt.Printf("   Treasury balance: %.2f coins\n", dao.GetTreasury())
+		time.Sleep(500 * time.Millisecond)
+
+		// Proposal 1: Treasury Transfer
+		fmt.Println("\n   --- Proposal 1: Treasury Transfer ---")
+		currentBlock := int64(len(bc.Blocks))
+		proposal1, err := dao.CreateProposal(
+			aliceWallet.Address,
+			"Fund Development Team",
+			"Transfer 200 coins from treasury to fund the dev team for Q2",
+			ProposalTransfer,
+			map[string]string{
+				"recipient": daveWallet.Address,
+				"amount":    "200",
+			},
+			currentBlock,
+		)
+		if err != nil {
+			fmt.Printf("   Error creating proposal: %v\n", err)
+		} else {
+			fmt.Printf("   Created: %s\n", proposal1.String())
+
+			// Voting
+			fmt.Println("\n   Voting on Proposal 1...")
+			dao.Vote(aliceWallet.Address, proposal1.ID, VoteFor, currentBlock+1)
+			fmt.Printf("   Alice voted: FOR (power: 40.0)\n")
+			dao.Vote(bobWallet.Address, proposal1.ID, VoteFor, currentBlock+2)
+			fmt.Printf("   Bob voted: FOR (power: 30.0)\n")
+			dao.Vote(charlieWallet.Address, proposal1.ID, VoteAgainst, currentBlock+3)
+			fmt.Printf("   Charlie voted: AGAINST (power: 20.0)\n")
+			dao.Vote(minerWallet.Address, proposal1.ID, VoteFor, currentBlock+4)
+			fmt.Printf("   Miner voted: FOR (power: 10.0)\n")
+
+			fmt.Printf("\n   Votes: For=%.0f, Against=%.0f\n", proposal1.VotesFor, proposal1.VotesAgainst)
+			time.Sleep(500 * time.Millisecond)
+
+			// Tally votes (simulate voting period ended)
+			fmt.Println("\n   Tallying votes...")
+			tallyBlock := currentBlock + daoConfig.VotingPeriod + 1
+			result, err := dao.TallyVotes(proposal1.ID, tallyBlock)
+			if err != nil {
+				fmt.Printf("   Error tallying: %v\n", err)
+			} else {
+				fmt.Printf("   Result: %s\n", result.Status)
+			}
+
+			// Execute proposal (after execution delay)
+			fmt.Println("\n   Executing proposal (after delay)...")
+			executeBlock := proposal1.ExecuteAfter + 1
+			execResult, err := dao.ExecuteProposal(proposal1.ID, executeBlock)
+			if err != nil {
+				fmt.Printf("   Error executing: %v\n", err)
+			} else {
+				fmt.Printf("   Executed: %s\n", execResult)
+				fmt.Printf("   Treasury after transfer: %.2f coins\n", dao.GetTreasury())
+			}
+		}
+		time.Sleep(500 * time.Millisecond)
+
+		// Proposal 2: Parameter Change (rejected)
+		fmt.Println("\n   --- Proposal 2: Parameter Change (will be rejected) ---")
+		currentBlock += 20
+		proposal2, err := dao.CreateProposal(
+			bobWallet.Address,
+			"Reduce Quorum to 30%",
+			"Reduce the quorum requirement from 50% to 30%",
+			ProposalParameterChange,
+			map[string]string{
+				"parameter": "quorum_percentage",
+				"value":     "0.3",
+			},
+			currentBlock,
+		)
+		if err != nil {
+			fmt.Printf("   Error creating proposal: %v\n", err)
+		} else {
+			fmt.Printf("   Created: %s\n", proposal2.String())
+
+			// Voting - this will be rejected
+			dao.Vote(aliceWallet.Address, proposal2.ID, VoteAgainst, currentBlock+1)
+			fmt.Printf("   Alice voted: AGAINST (power: 40.0)\n")
+			dao.Vote(bobWallet.Address, proposal2.ID, VoteFor, currentBlock+2)
+			fmt.Printf("   Bob voted: FOR (power: 30.0)\n")
+			dao.Vote(charlieWallet.Address, proposal2.ID, VoteAgainst, currentBlock+3)
+			fmt.Printf("   Charlie voted: AGAINST (power: 20.0)\n")
+
+			fmt.Printf("\n   Votes: For=%.0f, Against=%.0f\n", proposal2.VotesFor, proposal2.VotesAgainst)
+
+			tallyBlock := currentBlock + daoConfig.VotingPeriod + 1
+			result, _ := dao.TallyVotes(proposal2.ID, tallyBlock)
+			fmt.Printf("   Result: %s (majority voted against)\n", result.Status)
+		}
+		time.Sleep(500 * time.Millisecond)
+
+		// Proposal 3: Add New Member
+		fmt.Println("\n   --- Proposal 3: Add New Member ---")
+		currentBlock += 20
+		proposal3, err := dao.CreateProposal(
+			aliceWallet.Address,
+			"Add Dave to DAO",
+			"Add Dave as a new DAO member with 15 voting power",
+			ProposalMemberAdd,
+			map[string]string{
+				"address":      daveWallet.Address,
+				"voting_power": "15",
+			},
+			currentBlock,
+		)
+		if err != nil {
+			fmt.Printf("   Error creating proposal: %v\n", err)
+		} else {
+			fmt.Printf("   Created: %s\n", proposal3.String())
+
+			dao.Vote(aliceWallet.Address, proposal3.ID, VoteFor, currentBlock+1)
+			dao.Vote(bobWallet.Address, proposal3.ID, VoteFor, currentBlock+2)
+			dao.Vote(charlieWallet.Address, proposal3.ID, VoteFor, currentBlock+3)
+			fmt.Printf("   Alice, Bob, Charlie all voted FOR\n")
+
+			tallyBlock := currentBlock + daoConfig.VotingPeriod + 1
+			dao.TallyVotes(proposal3.ID, tallyBlock)
+			executeBlock := proposal3.ExecuteAfter + 1
+			execResult, err := dao.ExecuteProposal(proposal3.ID, executeBlock)
+			if err != nil {
+				fmt.Printf("   Error executing: %v\n", err)
+			} else {
+				fmt.Printf("   Executed: %s\n", execResult)
+				fmt.Printf("   New total voting power: %.0f\n", dao.GetTotalVotingPower())
+			}
+		}
+		time.Sleep(500 * time.Millisecond)
+
+		// Display DAO Statistics
+		fmt.Println("\n   DAO Statistics:")
+		stats := dao.GetDAOStatistics()
+		fmt.Printf("   Name: %s\n", stats["name"])
+		fmt.Printf("   Active Members: %d\n", stats["active_members"])
+		fmt.Printf("   Total Voting Power: %.0f\n", stats["total_voting_power"])
+		fmt.Printf("   Treasury: %.2f coins\n", stats["treasury"])
+		fmt.Printf("   Total Proposals: %d\n", stats["total_proposals"])
+		fmt.Printf("   Total Events: %d\n", stats["total_events"])
+
+		fmt.Println("\n   All Proposals:")
+		for _, p := range dao.GetAllProposals() {
+			fmt.Printf("   - %s\n", p.String())
+		}
+
+		fmt.Println("\n   DAO & Governance Features:")
+		fmt.Println("   + On-chain proposal creation and voting")
+		fmt.Println("   + Weighted voting based on member power")
+		fmt.Println("   + Quorum requirements for proposal validity")
+		fmt.Println("   + Time-locked execution with delay period")
+		fmt.Println("   + Treasury management via proposals")
+		fmt.Println("   + Parameter change governance")
+		fmt.Println("   + Member management (add/remove)")
+		fmt.Println("   + Protocol upgrade proposals")
+		fmt.Println("   + Event logging for transparency")
 	}
 
 	fmt.Println("\n=== Demo Complete ===")
